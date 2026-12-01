@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mein Taschenrechner</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #6a0dad, #bd63ff);
+    font-family: Arial, sans-serif;
+}
+
+.rechner {
+    background: #222;
+    padding: 20px;
+    border-radius: 25px;
+    width: 300px;
+    box-shadow: 0 10px 30px #33004d;
+}
+
+#anzeige {
+    width: 100%;
+    height: 70px;
+    box-sizing: border-box;
+    background: #eee;
+    border: none;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    text-align: right;
+    font-size: 32px;
+    padding: 10px;
+}
+
+.tasten {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    height: 60px;
+    border: none;
+    border-radius: 12px;
+    font-size: 23px;
+    font-weight: bold;
+    background: #444;
+    color: white;
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(0.94);
+}
+
+.operator {
+    background: #9b42e8;
+}
+
+.clear {
+    background: #e04444;
+}
+
+.gleich {
+    background: #22a65a;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="rechner">
+    <input id="anzeige" value="0" readonly>
+
+    <div class="tasten">
+        <button class="clear" onclick="loeschen()">C</button>
+        <button onclick="eingabe('%')">%</button>
+        <button onclick="entfernen()">⌫</button>
+        <button class="operator" onclick="eingabe('/')">÷</button>
+
+        <button onclick="eingabe('7')">7</button>
+        <button onclick="eingabe('8')">8</button>
+        <button onclick="eingabe('9')">9</button>
+        <button class="operator" onclick="eingabe('*')">×</button>
+
+        <button onclick="eingabe('4')">4</button>
+        <button onclick="eingabe('5')">5</button>
+        <button onclick="eingabe('6')">6</button>
+        <button class="operator" onclick="eingabe('-')">−</button>
+
+        <button onclick="eingabe('1')">1</button>
+        <button onclick="eingabe('2')">2</button>
+        <button onclick="eingabe('3')">3</button>
+        <button class="operator" onclick="eingabe('+')">+</button>
+
+        <button onclick="eingabe('0')">0</button>
+        <button onclick="eingabe('.')">,</button>
+        <button class="gleich" onclick="berechnen()">=</button>
+    </div>
+</div>
+
+<script>
+const anzeige = document.getElementById("anzeige");
+
+function eingabe(zeichen) {
+    if (anzeige.value === "Fehler") anzeige.value = "0";
+
+    if (anzeige.value === "0" && /[0-9.]/.test(zeichen)) {
+        anzeige.value = zeichen;
+    } else {
+        anzeige.value += zeichen;
+    }
+}
+
+function loeschen() {
+    anzeige.value = "0";
+}
+
+function entfernen() {
+    anzeige.value = anzeige.value.slice(0, -1) || "0";
+}
+
+function berechnen() {
+    try {
+        let ausdruck = anzeige.value.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+
+        if (!/^[0-9+\-*/(). ]+$/.test(ausdruck)) {
+            throw new Error();
+        }
+
+        let ergebnis = Function('"use strict"; return (' + ausdruck + ')')();
+
+        if (!Number.isFinite(ergebnis)) throw new Error();
+
+        anzeige.value = String(
+            Number(ergebnis.toPrecision(12))
+        );
+    } catch {
+        anzeige.value = "Fehler";
+    }
+}
+</script>
+
+</body>
+</html>
